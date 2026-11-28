@@ -17,8 +17,6 @@ export interface DocumentStore<T> {
   remove(id: string): Promise<void>;
 }
 
-const SAFE_ID = /^[A-Za-z0-9_-]{1,80}$/;
-
 /** Runs tasks for the same key one at a time within this process. */
 export class KeyedMutex {
   private readonly tails = new Map<string, Promise<unknown>>();
@@ -35,7 +33,14 @@ export class KeyedMutex {
   }
 }
 
-const notFound = () => new AppError("NOT_FOUND", "That record does not exist.");
+export const notFound = () => new AppError("NOT_FOUND", "That record does not exist.");
+
+const SAFE_ID = /^[A-Za-z0-9_-]{1,80}$/;
+
+/** Ids become file names and database keys, so anything unusual is treated as missing. */
+export function assertSafeId(id: string): void {
+  if (!SAFE_ID.test(id)) throw notFound();
+}
 
 export class MemoryDocumentStore<T> implements DocumentStore<T> {
   private readonly items = new Map<string, T>();
@@ -83,7 +88,7 @@ export class FileDocumentStore<T> implements DocumentStore<T> {
   ) {}
 
   private file(id: string): string {
-    if (!SAFE_ID.test(id)) throw notFound();
+    assertSafeId(id);
     return path.join(this.directory, `${id}.json`);
   }
 

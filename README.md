@@ -12,7 +12,7 @@ Journey: landing → onboarding → assessment → results → careers → roadm
 | One question set of 16 items across all seven domains | Adaptive follow-up question batches |
 | One **dummy (mock) AI provider**: no key, network or cost | A live OpenAI provider |
 | Deterministic scoring, 25 provisional careers, template roadmaps | Expert-reviewed questions and career data |
-| Local file persistence | PostgreSQL / production hosting |
+| Local files, or PostgreSQL when `DATABASE_URL` is set | Production hardening |
 
 ## Set up
 
@@ -44,6 +44,21 @@ pnpm start
 ```
 
 Local file storage (`DATA_DIR`) is **not** suitable for serverless or multi-machine deployments.
+
+## Deploy to Vercel
+
+Vercel's disk is read-only, so a PostgreSQL database is required.
+
+1. In the Vercel project, open **Storage** and add a Postgres database (for example Neon). Connecting it to the
+   project sets `DATABASE_URL` (or `POSTGRES_URL`). Use the pooled connection string if you set it by hand.
+2. In **Settings → Environment Variables**, add `SESSION_SECRET` with a random value of 32 or more characters.
+   Generate one with `openssl rand -hex 32`.
+3. Redeploy. Environment changes apply only to new deployments.
+
+The tables (`career_explorer_sessions`, `career_explorer_roadmaps`) are created on first use.
+If setup is incomplete, the API answers `503 NOT_CONFIGURED` and names the missing setting.
+
+A public deployment is still a prototype: use synthetic students only.
 
 ## Scripts
 

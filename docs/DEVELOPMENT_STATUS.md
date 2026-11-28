@@ -10,6 +10,7 @@ questions**. The first set was set at 16 items (top of the 12–16 range) so tha
 - 25 provisional careers, deterministic recommendations, six-phase roadmaps with saved milestones
 - Landing, onboarding, assessment, results, catalogue, career, roadmap, report and privacy pages
 - Mock AI provider with validation and fallback
+- PostgreSQL storage for serverless hosting (added after the first Vercel deployment returned 500)
 
 ## Deferred
 - Adaptive follow-up batches, iteration limits and generated question ids
@@ -21,13 +22,14 @@ questions**. The first set was set at 16 items (top of the 12–16 range) so tha
 - Questions, scoring and career data are unreviewed. Not a psychometric instrument.
 - Short set: only logical and numerical aptitude can be scored.
 - "Pick one to learn" questions give no evidence for options not chosen.
-- File storage: single machine only; expired files are not purged.
+- File storage is single machine only. Expired sessions are not purged from files or the database.
+- No database migrations yet; tables are created on first use.
 - Cookie identity: clearing cookies loses access; no accounts.
 - No rate limiting. No Content-Security-Policy header yet.
 - Learning links were checked for reachability on 2026-11-28 (one, Blender, refused the automated check).
   Content is not reviewed. Career source links are suggestions for review only.
 
 ## Required before production or real students
-Guardian consent and age-appropriate notice; data protection review; retention and deletion; managed
-database; real authentication; rate limiting and security headers; expert and pilot validation of
+Guardian consent and age-appropriate notice; data protection review; retention and deletion; database
+backups and migrations; real authentication; rate limiting and security headers; expert and pilot validation of
 questions and scoring; verified career, eligibility and pathway data; accessibility audit.

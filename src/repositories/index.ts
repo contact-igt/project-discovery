@@ -4,8 +4,8 @@ import { sessionSchema, type Session } from "@/contracts/session";
 import { FileDocumentStore, MemoryDocumentStore, type DocumentStore } from "./json-store";
 
 /**
- * Persistence boundary. A PostgreSQL + Drizzle version only needs to implement
- * these two interfaces; `update` maps to a transaction with a row lock.
+ * Persistence boundary, implemented by local files (here) and by PostgreSQL
+ * (`postgres.ts`). `update` is atomic in both.
  * Domain operations (drafts, batch commits, results, reset) are pure functions
  * in `modules/sessions`, applied through `update`.
  */

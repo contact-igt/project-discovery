@@ -1,5 +1,4 @@
 import "server-only";
-import path from "node:path";
 import type { AIProvider } from "@/ai/providers/ai-provider";
 import { MockAIProvider } from "@/ai/providers/mock-provider";
 import { CareerExplanationService } from "@/ai/services/career-explanation.service";
@@ -8,9 +7,9 @@ import { RoadmapGenerationService } from "@/ai/services/roadmap-generation.servi
 import { consoleLogger, type Logger } from "@/lib/logger";
 import { CareerExplorer } from "@/modules/career-explorer/career-explorer";
 import { RoadmapService } from "@/modules/roadmaps/roadmap-service";
-import { fileRepositories, type Repositories } from "@/repositories";
-import { loadSecret } from "./auth";
+import type { Repositories } from "@/repositories";
 import { readEnvironment } from "./env";
+import { openStorage } from "./storage";
 
 export interface Container {
   explorer: CareerExplorer;
@@ -58,7 +57,7 @@ export function createContainer(options: ContainerOptions): Container {
 
 // Production keeps one instance per process, so locks and in-flight work are shared.
 // Development keeps one per loaded module, so edits to questions, careers or
-// scoring take effect on reload; file locks still guard saved data.
+// scoring take effect on reload; storage-level locks still guard saved data.
 const globalStore = globalThis as typeof globalThis & { __careerExplorer?: Container };
 let moduleInstance: Container | undefined;
 
@@ -68,11 +67,11 @@ export function getContainer(): Container {
   const existing = cached();
   if (existing) return existing;
   const env = readEnvironment();
-  const dataDirectory = path.resolve(/* turbopackIgnore: true */ process.cwd(), env.DATA_DIR);
+  const { repositories, secret } = openStorage(env, consoleLogger);
   const container = createContainer({
-    repositories: fileRepositories(dataDirectory),
+    repositories,
     provider: new MockAIProvider(),
-    secret: loadSecret(env.SESSION_SECRET, dataDirectory),
+    secret,
     logger: consoleLogger,
     aiFailureMode: env.AI_FAILURE_MODE,
     aiTimeoutMs: env.AI_TIMEOUT_MS,

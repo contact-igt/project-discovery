@@ -9,6 +9,7 @@ export type ErrorCode =
   | "PROCESSING"
   | "NOT_COMPLETE"
   | "AI_UNAVAILABLE"
+  | "NOT_CONFIGURED"
   | "INTERNAL_ERROR";
 
 const STATUS: Record<ErrorCode, number> = {
@@ -22,6 +23,7 @@ const STATUS: Record<ErrorCode, number> = {
   PROCESSING: 409,
   NOT_COMPLETE: 409,
   AI_UNAVAILABLE: 503,
+  NOT_CONFIGURED: 503,
   INTERNAL_ERROR: 500,
 };
 

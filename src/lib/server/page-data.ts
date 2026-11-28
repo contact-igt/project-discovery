@@ -14,9 +14,9 @@ export type Loaded<T> = { ok: true; data: T } | { ok: false; error: AppError };
 
 /** Runs an owner-protected lookup for a server page and returns expected failures as data. */
 export async function loadForOwner<T>(task: (ownerId: string) => Promise<T>): Promise<Loaded<T>> {
-  const owner = await pageOwner();
-  if (!owner) return { ok: false, error: new AppError("UNAUTHORIZED", "Start an assessment in this browser first.") };
   try {
+    const owner = await pageOwner();
+    if (!owner) return { ok: false, error: new AppError("UNAUTHORIZED", "Start an assessment in this browser first.") };
     return { ok: true, data: await task(owner) };
   } catch (error) {
     if (isAppError(error)) return { ok: false, error };

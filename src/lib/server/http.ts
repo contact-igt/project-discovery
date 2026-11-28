@@ -12,6 +12,13 @@ export function json(data: unknown, init?: ResponseInit): Response {
   return response;
 }
 
+/** A short code such as "EROFS" or a Postgres code, from the error or its cause. */
+function machineCode(error: unknown): string | undefined {
+  const { code, cause } = (error ?? {}) as { code?: unknown; cause?: { code?: unknown } };
+  const found = code ?? cause?.code;
+  return typeof found === "string" && /^[A-Z0-9_]{1,32}$/.test(found) ? found : undefined;
+}
+
 /** Wraps a route handler so every failure returns the same safe error shape. */
 export async function handle(task: () => Promise<Response>): Promise<Response> {
   try {
@@ -20,8 +27,8 @@ export async function handle(task: () => Promise<Response>): Promise<Response> {
     if (isAppError(error)) {
       return json({ error: { code: error.code, message: error.message, retryable: error.retryable } }, { status: error.status });
     }
-    // The error itself may contain request data, so only its type is logged.
-    console.error(JSON.stringify({ event: "unhandled_error", type: error instanceof Error ? error.name : "unknown" }));
+    // The error itself may contain request data, so only its type and machine code are logged.
+    console.error(JSON.stringify({ event: "unhandled_error", type: error instanceof Error ? error.name : "unknown", code: machineCode(error) }));
     return json({ error: { code: "INTERNAL_ERROR", message: "Something went wrong. Please try again.", retryable: true } }, { status: 500 });
   }
 }

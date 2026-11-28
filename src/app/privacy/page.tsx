@@ -17,7 +17,7 @@ export default function PrivacyPage() {
         <BulletList items={[
           "A demo name, class, education board, stream, subjects and optional career interests",
           "Your answers, the profile and recommendations built from them, and roadmap progress",
-          "Files on the computer or server running the app, in its data folder",
+          "Kept in the app's database, or in files on the computer running it when no database is set up",
         ]} />
       </Section>
       <Section title="Cookies">

@@ -54,13 +54,22 @@ question renderer; there are no separate questionnaires per module.
 
 ## Persistence
 
-`FileDocumentStore` writes a temporary file, flushes and renames it, and guards updates with an in-process
-mutex plus a lock directory. Sessions expire after `SESSION_TTL_HOURS` (access is refused; files are not
-purged automatically). Not suitable for serverless production.
+`lib/server/storage.ts` chooses the store:
 
-**PostgreSQL later:** implement `SessionRepository` and `RoadmapRepository` (`read`, `insert`, `update`,
-`remove`) with Drizzle, using a transaction with `SELECT … FOR UPDATE` inside `update`, then change
-`fileRepositories` in `lib/server/container.ts`.
+| Condition | Store | Secret |
+| --- | --- | --- |
+| `DATABASE_URL` or `POSTGRES_URL` set | `PostgresDocumentStore` (Drizzle, node-postgres) | `SESSION_SECRET` required |
+| No database, own disk | `FileDocumentStore` | `SESSION_SECRET`, or generated in `DATA_DIR` |
+| On Vercel with no database | None: `503 NOT_CONFIGURED` | – |
+
+- **PostgreSQL:** one `jsonb` document per row, validated with the same Zod contracts. `update` runs in a
+  transaction with `SELECT … FOR UPDATE`. Tables are created on first use under an advisory lock. There are no
+  migrations yet: add them (for example with drizzle-kit) before changing columns.
+- **Files:** temporary file, flush and rename; updates guarded by a mutex and a lock directory. For one machine.
+
+Sessions expire after `SESSION_TTL_HOURS` (access is refused; rows and files are not purged automatically).
+
+To test against a real server, set `TEST_DATABASE_URL`; otherwise tests use in-process PGlite.
 
 ## From the original PersonalityExplorer
 
